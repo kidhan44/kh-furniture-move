@@ -237,7 +237,7 @@ function addBatch(){
   addRow(form);
   update();
 }
-unitChoices.onclick=e=>{const choice=e.target.closest('.unit-choice');if(!choice||!unitChoices.contains(choice))return;const nextUnit=choice.dataset.unit;if(!Object.hasOwn(QUOTAS,nextUnit)||nextUnit===unit.value)return;const hasDraft=[...document.querySelectorAll('.batch')].some(f=>[...f.querySelectorAll('input')].some(i=>i.value.trim())||f.querySelector('.date').value);if(unit.value&&hasDraft&&!confirm('切換單位會清除尚未儲存的批次，確定切換？'))return;unit.value=nextUnit;unitChoices.querySelectorAll('.unit-choice').forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));$('batches').innerHTML='';batchId=0;addBatch();update()};$('addBatch').onclick=addBatch;
+unitChoices.onclick=e=>{const choice=e.target.closest('.unit-choice');if(!choice||!unitChoices.contains(choice))return;const nextUnit=choice.dataset.unit;if(!Object.hasOwn(QUOTAS,nextUnit)||nextUnit===unit.value)return;const hasDraft=[...document.querySelectorAll('.batch')].some(f=>[...f.querySelectorAll('input')].some(i=>i.value.trim())||f.querySelector('.date').value);if(unit.value&&hasDraft&&!confirm('切換單位會清除尚未儲存的批次，確定切換？'))return;unit.value=nextUnit;unitChoices.querySelectorAll('.unit-choice').forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));$('batches').innerHTML='';batchId=0;addBatch();addBatch();update()};$('addBatch').onclick=addBatch;
 async function printRecords(selectedRecords){
   if(!selectedRecords.length)return;
   $('print').innerHTML=selectedRecords.map(r=>`<article class="print-page"><h1>桌椅及物品搬運確認單</h1><p>單位：${esc(r.unit)}</p><p>登記人姓名：${esc(r.person)}</p><p>登記人電話：${esc(r.phone||'未登記')}</p><p>搬運者姓名或搬家公司名稱：${esc(r.carrier)}</p><p>搬運日期：${esc(r.date)}　搬運時間：${esc(r.time)}</p><p class="move-notice">搬運物品眾多，講師人力也有限，若實際搬運數量和登記數量有些出入，還請多包涵_畢竟是免費的，笑一笑就好！</p><table><thead><tr><th>物品照片</th><th>領取品項</th><th>數量</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${ITEM_IMAGES[i.name]?`<img class="print-photo" src="${esc(ITEM_IMAGES[i.name])}" alt="${esc(i.name)}照片">`:'—'}</td><td>${esc(i.name)}</td><td>${esc(i.quantity)}</td></tr>`).join('')}</tbody></table><p class="signature">搬運人簽名：________________________________</p></article>`).join('');
@@ -299,6 +299,7 @@ onSnapshot(recCol,snap=>{
   connected=true;renderStatus();update();
 },err=>{console.error(err);connected=false;renderStatus()});
 renderStatus();
+addBatch();
 addBatch();
 update();
 </script></body></html>
