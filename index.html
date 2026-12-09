@@ -57,13 +57,34 @@ body.locked #gate{display:flex}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.unit-selection.need,.unit-selection.shake{animation:none}}
 @media print{#lockOverlay{display:none!important}}
-</style></head><body class="locked"><div id="gate"><form id="gateForm"><small>高雄訓練處 · 搬運作業</small><h2>請輸入密碼</h2><p>進入桌椅搬運登記系統</p><input id="gatePw" type="password" inputmode="numeric" autocomplete="off" aria-label="密碼" required><p id="gateErr" class="error" role="alert"></p><button class="primary" type="submit">進入</button></form></div><header><div><small>高雄訓練處 · 搬運作業</small><h1>桌椅及物品搬運登記</h1></div></header><main>
+
+.pdf-dialog{width:min(96vw,900px);height:min(92vh,1000px);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pdf-dialog[open]{display:flex;flex-direction:column}
+.pdf-dialog::backdrop{background:rgba(15,35,34,.68)}
+.pdf-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--white)}
+.pdf-bar strong{font-size:16px}
+.pdf-bar .actions{margin:0}
+#pdfError{margin:0;padding:0 16px;background:var(--white)}#pdfError:empty{display:none}
+.pdf-scroll{flex:1;overflow:auto;background:#8a9792;padding:14px}
+.pdf-pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pdf-sheet{width:794px;height:1123px;flex:none;box-sizing:border-box;background:#fff;color:#000;padding:38px;font-size:14pt;font-family:var(--font);line-height:1.55;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.pdf-sheet h1{font-size:22pt;border-bottom:2px solid #000;padding-bottom:8px;margin:0 0 12px}
+.pdf-sheet p{margin:12px 0;color:#000;font-size:14pt}
+.pdf-sheet p.move-notice{color:#c62828}
+.pdf-sheet table{width:100%;border-collapse:collapse;margin:18px 0}
+.pdf-sheet td,.pdf-sheet th{border:1px solid #000;padding:8px;text-align:left;font-size:14pt}
+.pdf-sheet .signature{margin-top:130px}
+@media print{.pdf-dialog{display:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head><body class="locked"><div id="gate"><form id="gateForm"><small>高雄訓練處 · 搬運作業</small><h2>請輸入密碼</h2><p>進入桌椅搬運登記系統</p><input id="gatePw" type="password" inputmode="numeric" autocomplete="off" aria-label="密碼" required><p id="gateErr" class="error" role="alert"></p><button class="primary" type="submit">進入</button></form></div><header><div><small>高雄訓練處 · 搬運作業</small><h1>桌椅及物品搬運登記</h1></div></header><main>
 <section class="intro"><div><h2>確認領取明細</h2><p class="arrival-notice">搬運前請先到15樓找講師報到</p></div></section>
 <section class="card"><h2>開放搬運時間</h2><div class="times"><span class="tag">12 / 20（日）11:10–14:00</span><span class="tag">12 / 21（一）至 12 / 22（二）09:00–16:00（12:00–13:00 不開放）</span></div><p class="muted">高暉單位「鐵製3人桌」另開放 12 / 24 16:00–17:00，以及 12 / 28 至 12 / 29 09:00–16:00（12:00–13:00 不開放）。</p><p class="muted">日期為 2026 年；請於上述時段內安排搬運。</p></section>
 <div class="status" id="status" role="status">連線共用資料庫中…</div>
 <section class="card"><h2>單位與可搬運數量</h2><p class="quota-warning"><strong>若各單位登記未達之前統計數量，則後續將不予保留，一律由廠商搬運。</strong></p><p class="move-notice">搬運物品眾多，講師人力也有限，若實際搬運數量和登記數量有些出入，還請多包涵_畢竟是免費的，笑一笑就好！</p><div class="unit-selection" id="unitBox"><p id="unitLabel"><span class="step-badge">步驟 1・必選</span><strong>選擇單位</strong></p><input id="unit" type="hidden" value=""><div id="unitChoices" class="unit-choices" role="group" aria-labelledby="unitLabel"></div><p id="quotaHint" class="muted">點選單位後，顯示各品項可搬運數量與剩餘數量。</p></div><div id="quota" class="quota"></div></section>
 <section class="card" id="registerCard"><h2 id="regTitle">新增登記</h2><div class="reg-body"><p class="muted">每個批次分別填寫登記人、搬運者及品項，並各自儲存。</p><div id="batches"></div><div class="actions"><button type="button" class="secondary" id="addBatch">＋ 新增搬運批次</button></div></div><div id="lockOverlay" role="button" tabindex="0" aria-label="請先選擇單位"><span>請先在上方「選擇單位」，才能填寫登記 ↑</span></div></section>
-<section class="card"><h2>單位登記紀錄<span class="records-print-note">(由講師列印，您不須列印)</span></h2><p class="muted">點選單位名稱即可展開或收合紀錄；可逐筆勾選或全選同單位紀錄，一次列印或另存為 PDF。</p><div id="records"></div></section></main><dialog id="photoDialog" class="photo-dialog"><form method="dialog"><button type="submit" class="secondary">關閉</button></form><img alt=""><p></p></dialog><section class="print" id="print"></section>
+<section class="card"><h2>單位登記紀錄<span class="records-print-note">(由講師列印，您不須列印)</span></h2><p class="muted">點選單位名稱即可展開或收合紀錄；可逐筆勾選或全選同單位紀錄，一次預覽並下載 PDF。</p><div id="records"></div></section></main><dialog id="photoDialog" class="photo-dialog"><form method="dialog"><button type="submit" class="secondary">關閉</button></form><img alt=""><p></p></dialog><dialog id="pdfDialog" class="pdf-dialog"><div class="pdf-bar"><strong id="pdfTitle">PDF 預覽</strong><div class="actions"><button type="button" class="primary" id="pdfDownload">下載 PDF</button><button type="button" class="secondary" id="pdfClose">關閉</button></div></div><p id="pdfError" class="error" role="alert"></p><div class="pdf-scroll" id="pdfScroll"><div class="pdf-pages" id="pdfPages"></div></div></dialog>
 <script>
 (function(){
   const HASH='b5b6977c65cd29159c9ee6ba483992d8ec8784d304513aba17c2bdda4f0779c2',KEY='kh-moving-unlocked';
@@ -139,7 +160,7 @@ function syncGroup(group){
   all.indeterminate=selected>0&&selected<checks.length;
   const button=group.querySelector('[data-print-selected]');
   button.disabled=!selected;
-  button.textContent=selected?`列印選取的 ${selected} 筆／另存 PDF`:'列印選取紀錄／另存 PDF';
+  button.textContent=selected?`預覽／下載選取的 ${selected} 筆 PDF`:'預覽／下載選取紀錄 PDF';
 }
 function renderRecords(expandUnit){
   /* 有人正在編輯數量時，先不重繪，避免他的輸入被其他人的更新洗掉 */
@@ -157,7 +178,7 @@ function renderRecords(expandUnit){
     <details class="record-unit" data-unit="${esc(name)}"${opened.has(name)?' open':''}>
       <summary>${esc(name)}<span class="record-count">${list.length} 筆登記</span></summary>
       <div class="unit-records">${list.length?`
-        <div class="record-bulk"><label><input type="checkbox" class="select-all-records">全選本單位</label><button class="secondary" type="button" data-print-selected disabled>列印選取紀錄／另存 PDF</button></div>
+        <div class="record-bulk"><label><input type="checkbox" class="select-all-records">全選本單位</label><button class="secondary" type="button" data-print-selected disabled>預覽／下載選取紀錄 PDF</button></div>
         ${list.map(({record:r,index})=>`
         <div class="record"><div><label class="record-select-label"><input type="checkbox" class="record-select" data-record="${esc(r.id)}">選取此筆</label><strong>登記人：${esc(r.person)}</strong>
           <p>登記人電話：${esc(r.phone||'未登記')}</p>
@@ -166,7 +187,7 @@ function renderRecords(expandUnit){
           ${canEditRecord(index)?`<form class="record-edit" data-edit-id="${esc(r.id)}" hidden><p class="muted">修改後，單位的已登記與剩餘數量會同步更新。</p>${r.items.map((item,itemIndex)=>`<div class="record-edit-row"><label for="edit-${index}-${itemIndex}">${esc(item.name)}（最多 ${editLimit(index,item.name)}）</label><input id="edit-${index}-${itemIndex}" class="edit-qty" type="number" min="1" step="1" required value="${esc(item.quantity)}"></div>`).join('')}<p class="edit-error error" role="alert"></p><div class="actions"><button class="primary" type="submit">確認修改</button><button class="secondary" type="button" data-cancel-edit>取消</button></div></form>`:''}
         </div><div class="actions">
           ${canEditRecord(index)?`<button class="secondary" type="button" data-edit="${esc(r.id)}">編輯數量</button>`:''}
-          <button class="secondary" type="button" data-print="${esc(r.id)}">列印／另存 PDF</button>
+          <button class="secondary" type="button" data-print="${esc(r.id)}">預覽／下載 PDF</button>
           <button class="secondary" type="button" data-delete="${esc(r.id)}">刪除</button>
         </div></div>`).join('')}`:'<p class="muted">目前尚無登記紀錄。</p>'}
       </div>
@@ -238,14 +259,38 @@ function addBatch(){
   update();
 }
 unitChoices.onclick=e=>{const choice=e.target.closest('.unit-choice');if(!choice||!unitChoices.contains(choice))return;const nextUnit=choice.dataset.unit;if(!Object.hasOwn(QUOTAS,nextUnit)||nextUnit===unit.value)return;const hasDraft=[...document.querySelectorAll('.batch')].some(f=>[...f.querySelectorAll('input')].some(i=>i.value.trim())||f.querySelector('.date').value);if(unit.value&&hasDraft&&!confirm('切換單位會清除尚未儲存的批次，確定切換？'))return;unit.value=nextUnit;unitChoices.querySelectorAll('.unit-choice').forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));$('batches').innerHTML='';batchId=0;addBatch();addBatch();update()};$('addBatch').onclick=addBatch;
-async function printRecords(selectedRecords){
-  if(!selectedRecords.length)return;
-  $('print').innerHTML=selectedRecords.map(r=>`<article class="print-page"><h1>桌椅及物品搬運確認單</h1><p>單位：${esc(r.unit)}</p><p>登記人姓名：${esc(r.person)}</p><p>登記人電話：${esc(r.phone||'未登記')}</p><p>搬運者姓名或搬家公司名稱：${esc(r.carrier)}</p><p>搬運日期：${esc(r.date)}　搬運時間：${esc(r.time)}</p><p class="move-notice">搬運物品眾多，講師人力也有限，若實際搬運數量和登記數量有些出入，還請多包涵_畢竟是免費的，笑一笑就好！</p><table><thead><tr><th>物品照片</th><th>領取品項</th><th>數量</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${ITEM_IMAGES[i.name]?`<img class="print-photo" src="${esc(ITEM_IMAGES[i.name])}" alt="${esc(i.name)}照片">`:'—'}</td><td>${esc(i.name)}</td><td>${esc(i.quantity)}</td></tr>`).join('')}</tbody></table><p class="signature">搬運人簽名：________________________________</p></article>`).join('');
-  await Promise.all([...$('print').querySelectorAll('img')].map(async img=>{
-    try{await img.decode()}catch{img.replaceWith(document.createTextNode('圖片無法載入'))}
-  }));
-  window.print();
+function sheetHtml(r){return `<article class="pdf-sheet"><h1>桌椅及物品搬運確認單</h1><p>單位：${esc(r.unit)}</p><p>登記人姓名：${esc(r.person)}</p><p>登記人電話：${esc(r.phone||'未登記')}</p><p>搬運者姓名或搬家公司名稱：${esc(r.carrier)}</p><p>搬運日期：${esc(r.date)}　搬運時間：${esc(r.time)}</p><p class="move-notice">搬運物品眾多，講師人力也有限，若實際搬運數量和登記數量有些出入，還請多包涵_畢竟是免費的，笑一笑就好！</p><table><thead><tr><th>物品照片</th><th>領取品項</th><th>數量</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${ITEM_IMAGES[i.name]?`<img class="print-photo" src="${esc(ITEM_IMAGES[i.name])}" alt="${esc(i.name)}照片">`:'—'}</td><td>${esc(i.name)}</td><td>${esc(i.quantity)}</td></tr>`).join('')}</tbody></table><p class="signature">搬運人簽名：________________________________</p></article>`}
+function fitPdfPreview(){const w=$('pdfScroll').clientWidth-28;$('pdfPages').style.zoom=String(Math.min(1,Math.max(.3,w/794)))}
+function openPdfPreview(list){
+  if(!list.length)return;
+  const dlg=$('pdfDialog'),first=list[0];
+  $('pdfPages').innerHTML=list.map(sheetHtml).join('');
+  $('pdfTitle').textContent=`PDF 預覽（共 ${list.length} 頁）`;
+  $('pdfError').textContent='';
+  dlg.dataset.name=`桌椅搬運確認單_${first.unit}_${list.length>1?list.length+'筆':first.person}.pdf`.replace(/[\\/:*?"<>|\s]+/g,'_');
+  dlg.showModal();$('pdfScroll').scrollTop=0;fitPdfPreview();
 }
+window.addEventListener('resize',()=>{if($('pdfDialog').open)fitPdfPreview()});
+$('pdfClose').onclick=()=>$('pdfDialog').close();
+$('pdfDownload').onclick=async()=>{
+  const btn=$('pdfDownload'),err=$('pdfError');err.textContent='';
+  if(!window.html2canvas||!window.jspdf){err.textContent='PDF 元件載入失敗，請確認網路連線後重新整理頁面。';return}
+  btn.disabled=true;btn.textContent='產生中…';
+  const stage=document.createElement('div');stage.style.cssText='position:absolute;left:-10000px;top:0;width:794px';
+  stage.innerHTML=$('pdfPages').innerHTML;document.body.append(stage);
+  try{
+    await Promise.all([...stage.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    const sheets=[...stage.querySelectorAll('.pdf-sheet')];
+    for(let i=0;i<sheets.length;i++){
+      const canvas=await window.html2canvas(sheets[i],{scale:2,backgroundColor:'#ffffff'});
+      if(i)pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+    }
+    pdf.save($('pdfDialog').dataset.name);
+  }catch(e){console.error(e);err.textContent='產生 PDF 失敗，請再試一次。'}
+  finally{stage.remove();btn.disabled=false;btn.textContent='下載 PDF'}
+};
 const byId=id=>records.find(r=>r.id===id);
 $('records').onchange=e=>{
   const group=e.target.closest('.record-unit');
@@ -274,13 +319,13 @@ $('records').onsubmit=async e=>{
 };
 $('records').onclick=async e=>{
   const bulkButton=e.target.closest('[data-print-selected]');
-  if(bulkButton){const group=bulkButton.closest('.record-unit');const chosen=[...group.querySelectorAll('.record-select:checked')].map(check=>byId(check.dataset.record)).filter(r=>r&&r.unit===group.dataset.unit);if(chosen.length)printRecords(chosen);return}
+  if(bulkButton){const group=bulkButton.closest('.record-unit');const chosen=[...group.querySelectorAll('.record-select:checked')].map(check=>byId(check.dataset.record)).filter(r=>r&&r.unit===group.dataset.unit);if(chosen.length)openPdfPreview(chosen);return}
   const editButton=e.target.closest('[data-edit]');
   if(editButton){const editor=editButton.closest('.record').querySelector('.record-edit');editor.hidden=!editor.hidden;editButton.textContent=editor.hidden?'編輯數量':'收合編輯';if(!editor.hidden)editor.querySelector('.edit-qty').focus();else if(pendingRender)renderRecords();return}
   const cancelButton=e.target.closest('[data-cancel-edit]');
   if(cancelButton){const editor=cancelButton.closest('.record-edit');editor.reset();editor.querySelector('.edit-error').textContent='';editor.hidden=true;editor.closest('.record').querySelector('[data-edit]').textContent='編輯數量';if(pendingRender)renderRecords();return}
   const printButton=e.target.closest('[data-print]');
-  if(printButton){const record=byId(printButton.dataset.print);if(record)printRecords([record]);return}
+  if(printButton){const record=byId(printButton.dataset.print);if(record)openPdfPreview([record]);return}
   const deleteButton=e.target.closest('[data-delete]');
   if(!deleteButton)return;
   const record=byId(deleteButton.dataset.delete);
